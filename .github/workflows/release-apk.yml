@@ -92,7 +92,7 @@ jobs:
           echo "name=NETMAX-Hub-${VERSION}.apk" >> "$GITHUB_OUTPUT"
 
       - name: Upload signed release APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NETMAX-Hub-Signed-Release-APK
           path: ${{ steps.artifact.outputs.path }}
