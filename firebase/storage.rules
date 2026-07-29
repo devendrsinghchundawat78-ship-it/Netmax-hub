@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Creator-owned uploads only. An HTTPS Cloud Function must verify an
+    // entitlement and generate signed playback/download URLs for viewers.
+    match /netmax-private/{ownerId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == ownerId;
+    }
+    match /netmax-banners/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+  }
+}

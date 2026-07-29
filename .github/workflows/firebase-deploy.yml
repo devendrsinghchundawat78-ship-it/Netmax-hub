@@ -1,0 +1,38 @@
+name: Deploy NETMAX Firebase Backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: 'Firebase project ID'
+        default: 'formovies-c6c5b'
+        required: true
+        type: string
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: firebase/functions/package.json
+      - name: Configure Firebase service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || (echo "Missing FIREBASE_SERVICE_ACCOUNT secret" && exit 1)
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Install Cloud Functions dependencies
+        run: npm install --prefix firebase/functions --no-audit --no-fund
+      - name: Deploy rules and NETMAX Functions
+        run: npx --yes firebase-tools deploy --project "${{ inputs.project_id }}" --only firestore:rules,storage,functions

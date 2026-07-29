@@ -1,0 +1,8 @@
+<resources>
+    <string name="netmax">NETMAX</string>
+    <string name="netmax_movies">Movies</string>
+    <string name="netmax_series">Series</string>
+    <string name="netmax_my_list">My List</string>
+    <string name="netmax_downloads">Downloads</string>
+    <string name="netmax_profile">Profile</string>
+</resources>

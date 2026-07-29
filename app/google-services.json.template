@@ -1,0 +1,3 @@
+{
+  "_comment": "Do not use this placeholder at runtime. Download the real file from Firebase Console for com.netmax.hub and com.netmax.hub.debug, then store its content in the GOOGLE_SERVICES_JSON GitHub Action secret."
+}

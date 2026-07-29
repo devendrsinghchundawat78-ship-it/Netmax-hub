@@ -1,0 +1,108 @@
+name: NETMAX Hub Signed Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'GitHub Release tag, for example v1.0.0 (leave empty to upload artifact only)'
+        required: false
+        type: string
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  signed-release:
+    name: Build signed NETMAX Hub GMS release APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Gradle
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-netmax-release-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-netmax-release-
+
+      - name: Configure signing, Firebase and runtime endpoints
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          NETMAX_ADMIN_AUTH_URL: ${{ secrets.NETMAX_ADMIN_AUTH_URL }}
+          NETMAX_PUBLIC_CONFIG_URL: ${{ secrets.NETMAX_PUBLIC_CONFIG_URL }}
+          NETMAX_ADMIN_CONFIG_URL: ${{ secrets.NETMAX_ADMIN_CONFIG_URL }}
+          NETMAX_OTP_URL: ${{ secrets.NETMAX_OTP_URL }}
+          NETMAX_ADMIN_DASHBOARD_URL: ${{ secrets.NETMAX_ADMIN_DASHBOARD_URL }}
+          NETMAX_ADMIN_USERS_URL: ${{ secrets.NETMAX_ADMIN_USERS_URL }}
+          NETMAX_ADMIN_ACTIVITY_URL: ${{ secrets.NETMAX_ADMIN_ACTIVITY_URL }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$STORE_PASSWORD" || (echo "Missing STORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing KEY_PASSWORD" && exit 1)
+          test -n "$GOOGLE_SERVICES_JSON" || (echo "Missing GOOGLE_SERVICES_JSON" && exit 1)
+          mkdir -p app/keystore
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/keystore/release.keystore
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          printf 'sdk.dir=%s\n' "$ANDROID_SDK_ROOT" > local.properties
+          printf 'TMDB_API_KEY=%s\n' "$TMDB_API_KEY" >> local.properties
+          printf 'NETMAX_ADMIN_AUTH_URL=%s\n' "$NETMAX_ADMIN_AUTH_URL" >> local.properties
+          printf 'NETMAX_PUBLIC_CONFIG_URL=%s\n' "$NETMAX_PUBLIC_CONFIG_URL" >> local.properties
+          printf 'NETMAX_ADMIN_CONFIG_URL=%s\n' "$NETMAX_ADMIN_CONFIG_URL" >> local.properties
+          printf 'NETMAX_OTP_URL=%s\n' "$NETMAX_OTP_URL" >> local.properties
+          printf 'NETMAX_ADMIN_DASHBOARD_URL=%s\n' "$NETMAX_ADMIN_DASHBOARD_URL" >> local.properties
+          printf 'NETMAX_ADMIN_USERS_URL=%s\n' "$NETMAX_ADMIN_USERS_URL" >> local.properties
+          printf 'NETMAX_ADMIN_ACTIVITY_URL=%s\n' "$NETMAX_ADMIN_ACTIVITY_URL" >> local.properties
+          chmod +x gradlew
+
+      - name: Build universal GMS release APK
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleUniversalGmsRelease --no-daemon
+
+      - name: Prepare release artifact
+        id: artifact
+        run: |
+          VERSION=$(grep 'versionName =' app/build.gradle.kts | head -1 | awk -F '"' '{print $2}')
+          mkdir -p app/build/outputs/apk/netmax-release
+          APK=$(find app/build/outputs/apk -path '*gms*release*.apk' | head -1)
+          test -n "$APK" || (echo "Release APK not found" && exit 1)
+          OUTPUT="app/build/outputs/apk/netmax-release/NETMAX-Hub-${VERSION}.apk"
+          cp "$APK" "$OUTPUT"
+          echo "path=$OUTPUT" >> "$GITHUB_OUTPUT"
+          echo "name=NETMAX-Hub-${VERSION}.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NETMAX-Hub-Signed-Release-APK
+          path: ${{ steps.artifact.outputs.path }}
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.release_tag }}" "${{ steps.artifact.outputs.path }}#${{ steps.artifact.outputs.name }}" \
+            --title "NETMAX Hub ${{ inputs.release_tag }}" \
+            --generate-notes

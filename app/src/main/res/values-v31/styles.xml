@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget Theme for Android 12+ with Dynamic Colors -->
+    <style name="Theme.Widget.echomusic" parent="@android:style/Theme.DeviceDefault.DayNight" />
+
+    <!-- NETMAX Hub launch experience on Android 12+. -->
+    <style name="Theme.echomusic" parent="@style/Theme.echomusic.PostSplash">
+        <item name="android:windowSplashScreenBackground">@color/netmax_black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/netmax_splash_icon</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/netmax_black</item>
+        <item name="android:postSplashScreenTheme">@style/Theme.echomusic.PostSplash</item>
+        <item name="android:statusBarColor">@color/netmax_black</item>
+        <item name="android:navigationBarColor">@color/netmax_black</item>
+    </style>
+</resources>

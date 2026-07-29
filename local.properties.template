@@ -1,0 +1,28 @@
+## This file must *NOT* be checked into Version Control Systems,
+# as it contains information specific to your local configuration.
+#
+# Location of the Android SDK. For example:
+# sdk.dir=/Users/username/Library/Android/sdk
+# OR
+# sdk.dir=C\:\\Users\\username\\AppData\\Local\\Android\\sdk
+
+sdk.dir=YOUR_ANDROID_SDK_PATH
+# NETMAX (TMDB v3 metadata API key; use GitHub Secret TMDB_API_KEY in CI)
+TMDB_API_KEY=
+
+# NETMAX secure admin verification endpoint (HTTPS only; never add an admin password here)
+NETMAX_ADMIN_AUTH_URL=
+
+# NETMAX public, read-only remote controls endpoint
+NETMAX_PUBLIC_CONFIG_URL=
+
+# NETMAX protected app-controls endpoint (Firebase Function updateNetmaxConfig)
+NETMAX_ADMIN_CONFIG_URL=
+
+# NETMAX trusted OTP backend base URL, e.g. https://api.example.com/netmax-otp
+NETMAX_OTP_URL=
+
+# NETMAX protected analytics and user moderation endpoints
+NETMAX_ADMIN_DASHBOARD_URL=
+NETMAX_ADMIN_USERS_URL=
+NETMAX_ADMIN_ACTIVITY_URL=
