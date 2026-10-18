@@ -79,7 +79,7 @@ jobs:
           cp "$APK" "$OUTPUT"
           echo "path=$OUTPUT" >> "$GITHUB_OUTPUT"
           echo "name=NETMAX-Hub-FOSS-${VERSION}.apk" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: NETMAX-Hub-Signed-FOSS-Release-APK
           path: ${{ steps.artifact.outputs.path }}
